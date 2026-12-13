@@ -27,6 +27,14 @@
         </div>
       </div>
     </div>
+    <!-- Hidden copies of the site's forms. Netlify reads these from the built HTML to set up
+         Netlify Forms; the visible forms are drawn by React and post to the same names. -->
+    <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" /><input type="email" name="email" /><textarea name="message"></textarea><input name="bot-field" />
+    </form>
+    <form name="bot-questions" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="question" /><input name="bot-field" />
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

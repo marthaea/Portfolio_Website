@@ -4,6 +4,20 @@ import { Send, X } from 'lucide-react'
 import { reply, suggestions } from '../bot/brain'
 import { asset } from '../asset'
 import BotAvatar from './BotAvatar'
+import { cleanQuestion, submitNetlifyForm } from '../netlifyForm'
+
+/**
+ * Questions the bot can't answer are sent to Netlify Forms (form "bot-questions"),
+ * once each per visit, so Martha can read them and add new replies to src/bot/faqs.js.
+ * Only on the live site, never while developing.
+ */
+const logged = new Set()
+function logUnanswered(question) {
+  const q = cleanQuestion(question)
+  if (!import.meta.env.PROD || q.length < 3 || logged.has(q.toLowerCase())) return
+  logged.add(q.toLowerCase())
+  submitNetlifyForm('bot-questions', { question: q }).catch(() => {})
+}
 
 const greeting = {
   from: 'bot',
@@ -100,6 +114,7 @@ export default function ChatBot() {
     setInput('')
     setTyping(true)
     const answer = reply(q)
+    if (answer.intent === 'fallback') logUnanswered(q)
     const delay = Math.min(1400, 450 + answer.text.length * 6)
     setTimeout(() => {
       setTyping(false)
@@ -160,6 +175,9 @@ export default function ChatBot() {
                 <Send size={17} />
               </button>
             </form>
+            <p className="px-3 pb-2.5 font-poppins-regular text-[11px] leading-4 text-[#888]">
+              Questions I can’t answer are saved for Martha, so she can add replies. Please don’t share private details.
+            </p>
           </motion.section>
         )}
       </AnimatePresence>

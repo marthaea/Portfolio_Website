@@ -45,6 +45,9 @@ const list = [
   { title: 'Nexus Haven', type: 'Web Development', icon: 'network', description: '', url: 'https://nexushavenn.netlify.app', progress: 70, todo: 'The portfolio section.' },
   { title: 'Nestly Domain', type: 'Web Development', icon: 'nest', description: '', url: 'https://nestlydomain.netlify.app', progress: 70, todo: 'Functionality.' },
   { title: 'Viddnest', type: 'Web Development', icon: 'video', description: '', url: 'https://viddnest.netlify.app', progress: 50, todo: 'Functionality.' },
+  // Code links for now; swap in the live addresses once they're hosted.
+  { title: 'Subtle Website', type: 'Web Development', icon: 'browser', description: 'An earlier, simpler portfolio of mine.', url: 'https://github.com/marthaea/subtle_website' },
+  { title: 'All-Nighter Schedule', type: 'Web Development', icon: 'events', description: 'A timetable for an all-night study session across four subjects.', url: 'https://github.com/marthaea/allnighter' },
 
   // ---- Story posters ------------------------------------------------------
   { title: 'Unclaimed', type: 'Creative Writing', spine: '#5b5860', image: '/images/posters/unclaimed.webp', description: 'Some mothers leave. Some daughters survive.', url: 'https://www.wattpad.com/story/406237023-unclaimed', excerpt: ["Some mothers leave.", "Some daughters survive."] },

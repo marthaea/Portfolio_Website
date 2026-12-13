@@ -8,6 +8,7 @@
     "prebuild": "node scripts/media-sizes.mjs",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --test tests/netlifyForm.test.mjs && node scripts/test-bot.mjs",
     "fetch-stories": "node scripts/fetch-wattpad.mjs",
     "test:bot": "node scripts/test-bot.mjs",
     "media-sizes": "node scripts/media-sizes.mjs"
