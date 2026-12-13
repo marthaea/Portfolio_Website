@@ -1,5 +1,6 @@
 # Checks every pull request and every push to main: installs from the lockfile,
-# runs the chatbot tests and builds the site. Nothing is deployed from here.
+# runs the tests, builds the site and runs a Lighthouse check on the build.
+# Nothing is deployed from here.
 name: CI
 
 on:
@@ -21,7 +22,18 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
-      - name: Chatbot tests
-        run: npm run test:bot
+      - name: Tests
+        run: npm test
       - name: Build
         run: npm run build
+      # Lighthouse scores the built site. A missing image description or an
+      # accessibility score under 90 fails the check; speed and SEO only warn.
+      - name: Lighthouse
+        run: npx --yes @lhci/cli@0.17.0 autorun
+      - name: Keep the Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: lighthouse-report
+          if-no-files-found: ignore

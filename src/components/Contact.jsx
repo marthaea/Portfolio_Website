@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Send } from 'lucide-react'
 import { FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa'
 import { availability, profile, services } from '../data/site'
+import { checkContact, submitNetlifyForm } from '../netlifyForm'
 
 const email = profile.email[0]
 const socials = profile.socials.filter((s) => ['LinkedIn', 'GitHub', 'Instagram'].includes(s.name))
@@ -41,6 +42,89 @@ function CopyEmail() {
       {copied ? <Check size={16} className="text-[#3ddc84]" /> : <Copy size={16} className="text-pink" />}
       {copied ? 'Email copied' : 'Copy email'}
     </button>
+  )
+}
+
+const fieldClass =
+  'mt-2 w-full border border-white/20 bg-transparent px-4 py-3 font-poppins-regular text-[15px] text-white placeholder:text-white/35 outline-none transition-colors focus:border-pink'
+
+/** A message form sent through Netlify Forms, so visitors don't need their own email app. */
+function ContactForm() {
+  const [values, setValues] = useState({ name: '', email: '', message: '', 'bot-field': '' })
+  const [errors, setErrors] = useState({})
+  const [state, setState] = useState('idle') // idle | sending | sent | failed
+
+  const set = (key) => (e) => {
+    setValues((v) => ({ ...v, [key]: e.target.value }))
+    if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }))
+  }
+
+  const onSubmit = async (e) => {
+    e.preventDefault()
+    const found = checkContact(values)
+    setErrors(found)
+    if (Object.keys(found).length) return
+    setState('sending')
+    try {
+      await submitNetlifyForm('contact', {
+        name: values.name.trim(),
+        email: values.email.trim(),
+        message: values.message.trim(),
+        'bot-field': values['bot-field'],
+      })
+      setState('sent')
+      setValues({ name: '', email: '', message: '', 'bot-field': '' })
+    } catch {
+      setState('failed')
+    }
+  }
+
+  if (state === 'sent') {
+    return (
+      <div role="status" className="border border-white/15 p-8 text-center">
+        <Check size={28} className="mx-auto text-[#3ddc84]" />
+        <p className="mt-4 font-poppins-semibold text-[22px] text-white">Thank you, your message is on its way.</p>
+        <p className="mt-2 font-lora text-[16px] text-white/60">I’ll reply by email.</p>
+        <button onClick={() => setState('idle')} className="mt-6 font-poppins-bold text-[12px] uppercase tracking-[3px] text-pink hover:text-white">Send another</button>
+      </div>
+    )
+  }
+
+  const label = 'font-poppins-bold text-[11px] uppercase tracking-[3px] text-white/70'
+  const err = (key) => errors[key] && <p id={`${key}-error`} className="mt-2 font-poppins-regular text-[13px] text-pink">{errors[key]}</p>
+
+  return (
+    <form name="contact" onSubmit={onSubmit} noValidate className="border border-white/15 p-6 sm:p-8">
+      <p className="font-poppins-bold text-[14px] uppercase tracking-[4px] text-pink">Send a message</p>
+      {/* Hidden from people; bots that fill it in are dropped by Netlify. */}
+      <p className="hidden"><label>Leave this empty <input name="bot-field" value={values['bot-field']} onChange={set('bot-field')} tabIndex={-1} autoComplete="off" /></label></p>
+      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        <label className="block">
+          <span className={label}>Your name</span>
+          <input name="name" value={values.name} onChange={set('name')} autoComplete="name" className={fieldClass} aria-invalid={!!errors.name} aria-describedby={errors.name ? 'name-error' : undefined} />
+          {err('name')}
+        </label>
+        <label className="block">
+          <span className={label}>Your email</span>
+          <input name="email" type="email" value={values.email} onChange={set('email')} autoComplete="email" className={fieldClass} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-error' : undefined} />
+          {err('email')}
+        </label>
+      </div>
+      <label className="mt-5 block">
+        <span className={label}>Your message</span>
+        <textarea name="message" rows={5} value={values.message} onChange={set('message')} placeholder="Tell me about your idea" className={`${fieldClass} resize-y`} aria-invalid={!!errors.message} aria-describedby={errors.message ? 'message-error' : undefined} />
+        {err('message')}
+      </label>
+      {state === 'failed' && (
+        <p role="alert" className="mt-5 font-poppins-regular text-[14px] leading-6 text-white/80">
+          Sorry, your message didn’t send. Please email me at <a href={`mailto:${email}`} className="!text-pink underline">{email}</a> instead.
+        </p>
+      )}
+      <button type="submit" disabled={state === 'sending'} className="mt-6 inline-flex items-center gap-3 bg-pink px-7 py-4 font-poppins-bold text-[12px] uppercase tracking-[3px] text-white transition-colors hover:bg-pink-dark disabled:opacity-60">
+        <Send size={15} />
+        {state === 'sending' ? 'Sending…' : 'Send message'}
+      </button>
+    </form>
   )
 }
 
@@ -133,7 +217,7 @@ export default function Contact() {
             unforgettable.
           </motion.span>
           <p className="mt-4 max-w-[480px] font-lora text-[18px] leading-[1.7] text-white/60">
-            Websites, networks, stories or something brand new: tell me what you have in mind and I’ll get back to you by email.
+            Websites, networks, stories or something brand new: tell me what you have in mind below and I’ll get back to you by email.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             {availability.open && (
@@ -146,6 +230,10 @@ export default function Contact() {
           </div>
         </div>
         <Postcard />
+      </div>
+
+      <div className="row relative mt-[70px] max-w-[860px]">
+        <ContactForm />
       </div>
     </section>
   )
