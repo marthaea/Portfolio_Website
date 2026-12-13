@@ -1,0 +1,27 @@
+# Checks every pull request and every push to main: installs from the lockfile,
+# runs the chatbot tests and builds the site. Nothing is deployed from here.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Chatbot tests
+        run: npm run test:bot
+      - name: Build
+        run: npm run build
